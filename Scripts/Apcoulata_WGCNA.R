@@ -60,7 +60,7 @@ dim(datExpr0)
 #10735  No change because there were never any outliers
 
 #Outlier detection incorporated into trait measures 
-traitData= read.csv("WGCNA_Input_Aug26.csv", row.names=1)
+traitData= read.csv("WGCNA_Input_Dec26.csv", row.names=1)
 dim(traitData) #79 18
 head(traitData)
 names(traitData)

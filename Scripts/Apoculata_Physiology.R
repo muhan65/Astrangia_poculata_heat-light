@@ -199,76 +199,11 @@ pairs(emm_Chla.B, adjust = "tukey")
 cld(emm_Chla.B, adjust = "tukey", Letters = letters)
 
 
-#----------Chlorophyll c2----------
-Chlc2_IQR <- remove_outlier(Sym_chl,'Chlc2_per_area')
-Chlc2.cell_IQR <- remove_outlier(Sym_chl,'Chlc2_per_cell')
-Chlc2.W <- Chlc2_IQR %>% filter(State == "White")
-Chlc2.B <- Chlc2_IQR %>% filter(State == "Brown")
-Chlc2.cell.W <- Chlc2.cell_IQR %>% filter(State == "White")
-Chlc2.cell.B <- Chlc2.cell_IQR %>% filter(State == "Brown")
-
-fig_Chlc2 <- ggplot(Chlc2_IQR, aes(x = Light, y = Chlc2_per_area, fill = interaction(Heat, Light), color = interaction(Heat, Light))) +
-  geom_boxplot(alpha = 0.6, outlier.colour = NA, linewidth = 1, position = position_dodge(width = 0.8)) +
-  geom_point(aes(shape = State), size = 3, stroke = 1, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8)) +
-  facet_wrap(~ State) +
-  ylab(expression(Chlorophyll~c2~(μg/cm^2))) +
-  xlab("Light Treatment") +
-  scale_color_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_fill_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_shape_manual(values = c("White" = 1, "Brown" = 19)) +
-  theme_classic() +
-  theme(
-    plot.title = element_blank(),
-    axis.ticks = element_line(linewidth = 1),
-    axis.text.x = element_text(size = 12),
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(size = 14),
-    axis.title.x = element_text(size = 14, margin = margin(t = 10)),
-    legend.position = "none",
-    strip.background = element_rect(color = "black", fill = NA, linewidth = 1),
-    strip.text = element_text(size = 14, face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1),
-    panel.grid = element_line(color = "gray90")
-  )
-fig_Chlc2
-ggsave("../Figures/Chlc2.svg", fig_Chlc2, width = 7, height = 4.68, units = "in", device = "svg")
-
-#statistics 
-lm_Chlc2 <- lmer(Chlc2_per_area ~ State*Heat*Light + (1|Genet) + (1|Tank), data = Chlc2_IQR)
-pairs(emmeans(lm_Chlc2, ~ Heat),  adjust = "tukey")
-pairs(emmeans(lm_Chlc2, ~ Light), adjust = "tukey")
-pairs(emmeans(lm_Chlc2, ~ State), adjust = "tukey")
-
-lm_Chlc2.W_treat <- lmer(Chlc2_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Chlc2.W)
-summary(lm_Chlc2.W_treat)
-emm_Chlc2.W <- emmeans(lm_Chlc2.W_treat, ~ Treatment)
-pairs(emm_Chlc2.W, adjust = "tukey")
-cld(emm_Chlc2.W, adjust = "tukey", Letters = letters)
-
-lm_Chlc2.B_treat <- lmer(Chlc2_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Chlc2.B)
-summary(lm_Chlc2.B_treat)
-emm_Chlc2.B <- emmeans(lm_Chlc2.B_treat, ~ Treatment)
-pairs(emm_Chlc2.B, adjust = "tukey")
-cld(emm_Chlc2.B, adjust = "tukey", Letters = letters)
-
-
 #----------Host carbohydrate----------
 Carb <- data %>%
   mutate(Sym_cell_per_area = (Sym_density*Total_Slurry)/(Surface_area*0.01)) %>% #change surface area from mm^2 to cm^2
   mutate(Carb_host_per_area = ((Carb_host*Total_Slurry)/(Surface_area*0.01))) %>%  #change surface area from mm^2 to cm^2
-  mutate(Carb_sym_per_area = ((Carb_sym*Total_Slurry)/(Surface_area*0.01))) %>%  #change surface area from mm^2 to cm^2
+  mutate(Carb_sym_per_area = ((Carb_sym*5)/(Surface_area*0.01))) %>%  #change surface area from mm^2 to cm^2
   na.omit() #remove NA/NaN
 Carb_host_IQR <- remove_outlier(Carb,'Carb_host_per_area')
 Carb_host.W <- Carb_host_IQR %>% filter(State == "White")
@@ -278,7 +213,7 @@ fig_Carb_host <- ggplot(Carb_host_IQR, aes(x = Light, y = Carb_host_per_area, fi
   geom_boxplot(alpha = 0.6, outlier.colour = NA, linewidth = 1, position = position_dodge(width = 0.8)) +
   geom_point(aes(shape = State), size = 3, stroke = 1, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8)) +
   facet_wrap(~ State) +
-  ylab(expression(Host~Carbohydrate~(μg/cm^2))) +
+  ylab(expression(Host~Carbohydrate~(mg/cm^2))) +
   xlab("Light Treatment") +
   scale_color_manual(values = c(
     "Control.Control" = "royalblue",
@@ -341,7 +276,8 @@ fig_Carb_sym <- ggplot(Carb_sym_IQR, aes(x = Light, y = Carb_sym_per_area, fill 
   geom_boxplot(alpha = 0.6, outlier.colour = NA, linewidth = 1, position = position_dodge(width = 0.8)) +
   geom_point(aes(shape = State), size = 3, stroke = 1, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8)) +
   facet_wrap(~ State) +
-  ylab(expression(Symbiont~Carbohydrate~(μg/cm^2))) +
+  scale_y_continuous(breaks = seq(0, 0.10, by = 0.02)) +
+  ylab(expression(Symbiont~Carbohydrate~(mg/cm^2))) +
   xlab("Light Treatment") +
   scale_color_manual(values = c(
     "Control.Control" = "royalblue",
@@ -394,136 +330,6 @@ summary(lm_Carb_sym.B_treat)
 emm_Carb_sym.B <- emmeans(lm_Carb_sym.B_treat, ~ Treatment)
 pairs(emm_Carb_sym.B, adjust = "tukey")
 cld(emm_Carb_sym.B, adjust = "tukey", Letters = letters)
-
-
-#----------Host protein----------
-Protein <- data %>%
-  mutate(Sym_cell_per_area = (Sym_density*Total_Slurry)/(Surface_area*0.01)) %>% #change surface area from mm^2 to cm^2
-  mutate(Protein_host_per_area = (((Protein_host/0.08)*Total_Slurry)/(Surface_area*0.01))) %>% #dilution=0.08;change surface area from mm^2 to cm^2
-  mutate(Protein_sym_per_area = (((Protein_sym/0.08)*Total_Slurry)/(Surface_area*0.01))) %>% #dilution=0.08;change surface area from mm^2 to cm^2
-  na.omit(Protein) #remove NA/NaN
-
-Protein_host_IQR <- remove_outlier(Protein,'Protein_host_per_area')
-Protein_host.W <- Protein_host_IQR %>% filter(State == "White")
-Protein_host.B <- Protein_host_IQR %>% filter(State == "Brown")
-
-fig_Protein_host <- ggplot(Protein_host_IQR, aes(x = Light, y = Protein_host_per_area, fill = interaction(Heat, Light), color = interaction(Heat, Light))) +
-  geom_boxplot(alpha = 0.6, outlier.colour = NA, linewidth = 1, position = position_dodge(width = 0.8)) +
-  geom_point(aes(shape = State), size = 3, stroke = 1, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8)) +
-  facet_wrap(~ State) +
-  ylab(expression(Host~Protein~(μg/cm^2))) +
-  xlab("Light Treatment") +
-  scale_color_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_fill_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_shape_manual(values = c("White" = 1, "Brown" = 19)) +
-  theme_classic() +
-  theme(
-    plot.title = element_blank(),
-    axis.ticks = element_line(linewidth = 1),
-    axis.text.x = element_text(size = 12),
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(size = 14),
-    axis.title.x = element_text(size = 14, margin = margin(t = 10)),
-    legend.position = "none",
-    strip.background = element_rect(color = "black", fill = NA, linewidth = 1),
-    strip.text = element_text(size = 14, face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1),
-    panel.grid = element_line(color = "gray90")
-  )
-fig_Protein_host
-ggsave("../Figures/Protein_host.svg", fig_Protein_host, width = 7, height = 4.68, units = "in", device = "svg")
-
-#statistics 
-lm_Protein_host <- lmer(Protein_host_per_area ~ State*Heat*Light + (1|Genet) + (1|Tank), data = Protein_host_IQR)
-pairs(emmeans(lm_Protein_host, ~ Heat),  adjust = "tukey")
-pairs(emmeans(lm_Protein_host, ~ Light), adjust = "tukey")
-pairs(emmeans(lm_Protein_host, ~ State), adjust = "tukey")
-
-lm_Protein_host.W_treat <- lmer(Protein_host_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Protein_host.W)
-summary(lm_Protein_host.W_treat)
-emm_Protein_host.W <- emmeans(lm_Protein_host.W_treat, ~ Treatment)
-pairs(emm_Protein_host.W, adjust = "tukey")
-cld(emm_Protein_host.W, adjust = "tukey", Letters = letters)
-
-lm_Protein_host.B_treat <- lmer(Protein_host_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Protein_host.B)
-summary(lm_Protein_host.B_treat)
-emm_Protein_host.B <- emmeans(lm_Protein_host.B_treat, ~ Treatment)
-pairs(emm_Protein_host.B, adjust = "tukey")
-cld(emm_Protein_host.B, adjust = "tukey", Letters = letters)
-
-
-#----------Symbiont protein----------
-Protein_sym_IQR <- remove_outlier(Protein,'Protein_sym_per_area')
-Protein_sym.W <- Protein_sym_IQR %>% filter(State == "White")
-Protein_sym.B <- Protein_sym_IQR %>% filter(State == "Brown")
-
-fig_Protein_symbiont <- ggplot(Protein_sym_IQR, aes(x = Light, y = Protein_sym_per_area, fill = interaction(Heat, Light), color = interaction(Heat, Light))) +
-  geom_boxplot(alpha = 0.6, outlier.colour = NA, linewidth = 1, position = position_dodge(width = 0.8)) +
-  geom_point(aes(shape = State), size = 3, stroke = 1, position = position_jitterdodge(jitter.width = 0.15, dodge.width = 0.8)) +
-  facet_wrap(~ State) +
-  ylab(expression(Symbiont~Protein~(μg/cm^2))) +
-  xlab("Light Treatment") +
-  scale_color_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_fill_manual(values = c(
-    "Control.Control" = "royalblue",
-    "Control.High" = "steelblue1",
-    "Control.Dark" = "navy",
-    "Heat.Control" = "palevioletred1",
-    "Heat.High" = "rosybrown1",
-    "Heat.Dark" = "deeppink4")) +
-  scale_shape_manual(values = c("White" = 1, "Brown" = 19)) +
-  theme_classic() +
-  theme(
-    plot.title = element_blank(),
-    axis.ticks = element_line(linewidth = 1),
-    axis.text.x = element_text(size = 12),
-    axis.text.y = element_text(size = 12),
-    axis.title = element_text(size = 14),
-    axis.title.x = element_text(size = 14, margin = margin(t = 10)),
-    legend.position = "none",
-    strip.background = element_rect(color = "black", fill = NA, linewidth = 1),
-    strip.text = element_text(size = 14, face = "bold"),
-    panel.border = element_rect(color = "black", fill = NA, linewidth = 1),
-    panel.grid = element_line(color = "gray90")
-  )
-fig_Protein_symbiont
-ggsave("../Figures/Protein_symbiont.svg", fig_Protein_symbiont, width = 7, height = 4.68, units = "in", device = "svg")
-
-#statistics 
-lm_Protein_sym <- lmer(Protein_sym_per_area ~ State*Heat*Light + (1|Genet) + (1|Tank), data = Protein_sym_IQR)
-pairs(emmeans(lm_Protein_sym, ~ Heat),  adjust = "tukey")
-pairs(emmeans(lm_Protein_sym, ~ Light), adjust = "tukey")
-pairs(emmeans(lm_Protein_sym, ~ State), adjust = "tukey")
-
-lm_Protein_sym.W_treat <- lmer(Protein_sym_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Protein_sym.W)
-summary(lm_Protein_sym.W_treat)
-emm_Protein_sym.W <- emmeans(lm_Protein_sym.W_treat, ~ Treatment)
-pairs(emm_Protein_sym.W, adjust = "tukey")
-cld(emm_Protein_sym.W, adjust = "tukey", Letters = letters)
-
-lm_Protein_sym.B_treat <- lmer(Protein_sym_per_area ~ Treatment + (1|Genet) + (1|Tank), data = Protein_sym.B)
-summary(lm_Protein_sym.B_treat)
-emm_Protein_sym.B <- emmeans(lm_Protein_sym.B_treat, ~ Treatment)
-pairs(emm_Protein_sym.B, adjust = "tukey")
-cld(emm_Protein_sym.B, adjust = "tukey", Letters = letters)
 
 
 #----------Photochemical efficiency----------
@@ -667,6 +473,9 @@ summary(lm_Feeding.B_treat)
 emm_Feeding.B <- emmeans(lm_Feeding.B_treat, ~ Treatment)
 pairs(emm_Feeding.B, adjust = "tukey")
 cld(emm_Feeding.B, adjust = "tukey", Letters = letters)
+
+
+#----------WGCNA input----------
 
 
 #----------Baseline spectroscopic traits----------

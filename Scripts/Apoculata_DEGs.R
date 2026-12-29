@@ -162,17 +162,17 @@ export_for_GOMWU(res_SxHxHL,   "SxHxHL_signedP.csv")
 
 library(eulerr)
 
-DEG_heat <- rownames(res_heat)[!is.na(res_heat$padj) & res_heat$padj < 0.05]
-DEG_dark <- rownames(res_dark)[!is.na(res_dark$padj) & res_dark$padj < 0.05]
-DEG_high.light <- rownames(res_high.light)[!is.na(res_high.light$padj) & res_high.light$padj < 0.05]
+DEG_heat <- rownames(res_heat)[!is.na(res_heat$padj) & res_heat$padj < 0.1]
+DEG_dark <- rownames(res_dark)[!is.na(res_dark$padj) & res_dark$padj < 0.1]
+DEG_high.light <- rownames(res_high.light)[!is.na(res_high.light$padj) & res_high.light$padj < 0.1]
 
-length(DEG_heat) #4284
-length(DEG_dark) #594
-length(DEG_high.light) #850
+length(DEG_heat) #5398
+length(DEG_dark) #935
+length(DEG_high.light) #1393
 
 deg_sets <- list("Heat" = DEG_heat, "Dark" = DEG_dark, "High Light" = DEG_high.light)
 fit <- euler(deg_sets)
 DEG_Euler <- plot(fit, quantities = TRUE, labels = TRUE, edges = TRUE,
                   fills = list(fill = c("palevioletred1", "navy", "steelblue1"), alpha = 0.6))
 DEG_Euler
-ggsave("../Figures/DEG Euler Diagram.svg", DEG_Euler, width = 7, height = 7, units = "in", device = "svg")
+ggsave("../Figures/DEG Euler Diagram_fixed.svg", DEG_Euler, width = 7, height = 7, units = "in", device = "svg")
